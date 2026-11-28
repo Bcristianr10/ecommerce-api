@@ -1,0 +1,6 @@
+$ npm run lint
+
+> ecommerce-app@1.0.0 lint
+> npx eslint models services routes
+
+(código de salida: 0)

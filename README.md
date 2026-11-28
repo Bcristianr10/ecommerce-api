@@ -156,7 +156,7 @@ Requisitos y entorno:
 - Servicios (`tests/services/`): Jest con los modelos mockeados.
 - Rutas (`tests/routes/`): Supertest sobre una aplicación Express aislada que monta el router bajo `/api/carts` o `/api/products`. El servidor real usa `/cart` y `/products`.
 
-Pruebas que fallan a propósito: cada `it` marcado con `// HALLAZGO:` falla porque el servidor contradice una regla de este README (cantidad 0, negativa o no entera en el alta de ítems, y pertenencia del ítem al carrito en `PUT`/`DELETE`). El oráculo no se cambia para que pasen; `npm test` termina con 6 pruebas en rojo mientras esos defectos existan.
+Hallazgos de A1 (corregidos en A3): los `it` marcados con `// HALLAZGO:` fallaban porque el servidor contradecía una regla de este README (cantidad 0, negativa o no entera en el alta de ítems, y pertenencia del ítem al carrito en `PUT`/`DELETE`). Se corrigió el código del servicio y de las rutas, no los oráculos, y hoy `npm test` termina en verde. El comentario `// HALLAZGO:` queda como registro de lo que la prueba detectó. Un segundo defecto, `PUT` con cantidad 0 en `updateCartItem`, lo encontraron las pruebas del modelo (A3) y también se corrigió.
 
 Si quieren ver el coverage de las pruebas, pueden ejecutar el siguiente comando:
 
@@ -164,12 +164,44 @@ Si quieren ver el coverage de las pruebas, pueden ejecutar el siguiente comando:
 npm run test:coverage
 ```
 
+## A3: mutación, análisis estático y pipeline
+
+Requisito: Node.js 22 LTS. Desde una máquina limpia, en este orden:
+
+```bash
+npm ci
+npm run lint            # models, services y routes; sale limpio
+npm test                # suite propia + pruebas del modelo revisadas + propiedad (no incluye las del modelo sin editar)
+npm run test:coverage
+```
+
+### Mutación con Stryker (solo `services/cartService.js`)
+
+Hay un único `stryker.config.js`. Lo que cambia entre columnas es qué pruebas se ejecutan (archivo `jest.<columna>.config.js`) y la carpeta del reporte; el alcance, los operadores y el servicio son los mismos. Sin exclusiones.
+
+| Columna | Pruebas que corre | Comando de pruebas | Comando de Stryker | Reporte |
+| --- | --- | --- | --- | --- |
+| antes | solo A1 (`tests/routes`, `tests/services`) | `npm run test:antes` | `npm run mutacion:antes` | `evidence/stryker/antes/` |
+| suite propia | A1 + mejora (`tests/mejora`) | `npm run test:propia` | `npm run mutacion:propia` | `evidence/stryker/propia/` |
+| modelo tal cual | `tests/modelo-original`, sin editar | `npm run test:modelo-original` | `npm run mutacion:modelo-original` | `evidence/stryker/modelo-original/` |
+| modelo revisado | `tests/modelo-revisado` | `npm run test:modelo-revisado` | `npm run mutacion:modelo-revisado` | `evidence/stryker/modelo-revisado/` |
+
+`npx stryker run` a secas corre la columna `propia`. Cada corrida tarda menos de un minuto. El prompt que se le dio al modelo está en `evidence/prompt-modelo.md`.
+
+### Propiedad
+
+`tests/propiedad/addItemToCart.propiedad.test.js`: 500 entradas con semilla fija frente a la regla de alta de ítem. Se ejecuta con `npm test`.
+
+### Pipeline
+
+`.github/workflows/ci.yml` corre `npm run lint` y `npm test` en cada push y pull request.
+
 ## Ejecutar mutation testing con stryker
 
 Para ejecutar mutation testing con stryker, deben ejecutar el siguiente comando:
 
 ```bash
-npx stryker run
+npm run mutacion:propia
 ```
 
-Eso generará un reporte en el archivo `reports/mutation.html` que pueden abrir con cualquier navegador.
+Eso generará el reporte de la columna `propia` en `evidence/stryker/propia/mutation.html`, que pueden abrir con cualquier navegador (ver la sección A3 de arriba).

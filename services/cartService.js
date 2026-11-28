@@ -82,6 +82,10 @@ class CartService {
   }
 
   static async updateCartItem(itemId, quantity, cartId) {
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+      throw new Error('Quantity must be a positive integer');
+    }
+
     const cartItem = await CartItem.findByPk(itemId, {
       include: Product
     });
