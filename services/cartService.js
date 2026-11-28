@@ -8,6 +8,10 @@ class CartService {
   }
 
   static async addItemToCart(cartId, productId, quantity) {
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+      throw new Error('Quantity must be a positive integer');
+    }
+
     const product = await Product.findByPk(productId);
     if (!product) {
       throw new Error('Product not found');
@@ -77,12 +81,12 @@ class CartService {
     };
   }
 
-  static async updateCartItem(itemId, quantity) {
+  static async updateCartItem(itemId, quantity, cartId) {
     const cartItem = await CartItem.findByPk(itemId, {
       include: Product
     });
-    
-    if (!cartItem) {
+
+    if (!cartItem || (cartId !== undefined && Number(cartItem.cartId) !== Number(cartId))) {
       throw new Error('Item not found');
     }
 
@@ -95,9 +99,9 @@ class CartService {
     return cartItem;
   }
 
-  static async removeCartItem(itemId) {
+  static async removeCartItem(itemId, cartId) {
     const cartItem = await CartItem.findByPk(itemId);
-    if (!cartItem) {
+    if (!cartItem || (cartId !== undefined && Number(cartItem.cartId) !== Number(cartId))) {
       throw new Error('Item not found');
     }
     await cartItem.destroy();

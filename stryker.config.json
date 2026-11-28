@@ -1,12 +1,15 @@
 {
   "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
-  "_comment": "Archivo de configuración de Stryker para mutaciones en el proyecto.",
+  "_comment": "A3: se muta solo services/cartService.js. No se excluye código ni se apagan operadores.",
   "packageManager": "npm",
   "reporters": [
     "html",
+    "json",
     "clear-text",
     "progress"
   ],
+  "htmlReporter": { "fileName": "evidence/stryker/propia/mutation.html" },
+  "jsonReporter": { "fileName": "evidence/stryker/propia/mutation.json" },
   "testRunner": "jest",
   "jest": {
     "enableFindRelatedTests": true
@@ -14,10 +17,6 @@
   "testRunner_comment": "Take a look at https://stryker-mutator.io/docs/stryker-js/jest-runner for information about the jest plugin.",
   "coverageAnalysis": "perTest",
   "mutate": [
-    "./**/*.js",
-    "!tests/**/*.js",
-    "!node_modules/**/*.js",
-    "coverage/**/*.js",
-    "reports/**/*.js"
+    "services/cartService.js"
   ]
 }

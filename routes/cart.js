@@ -43,7 +43,7 @@ router.get('/:cartId/items', async (req, res) => {
 router.put('/:cartId/items/:itemId', async (req, res) => {
   try {
     const { quantity } = req.body;
-    const cartItem = await CartService.updateCartItem(req.params.itemId, quantity);
+    const cartItem = await CartService.updateCartItem(req.params.itemId, quantity, req.params.cartId);
     res.json(cartItem);
   } catch (error) {
     res.status(400).json({ error: error.message });
@@ -53,7 +53,7 @@ router.put('/:cartId/items/:itemId', async (req, res) => {
 // Remove an item from the cart
 router.delete('/:cartId/items/:itemId', async (req, res) => {
   try {
-    await CartService.removeCartItem(req.params.itemId);
+    await CartService.removeCartItem(req.params.itemId, req.params.cartId);
     res.status(204).send();
   } catch (error) {
     res.status(400).json({ error: error.message });
