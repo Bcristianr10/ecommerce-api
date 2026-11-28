@@ -4,6 +4,7 @@ const Product = require('../models/product');
 
 class CartService {
   static async createCart(userId) {
+    console.log(cantidadTotal);
     return await Cart.create({ userId });
   }
 

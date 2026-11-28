@@ -2,6 +2,12 @@ const Product = require('../models/product');
 const Category = require('../models/category');
 const { Op } = require('sequelize');
 
+function leerFiltro(texto) {
+    try {
+        return JSON.parse(texto);
+    } catch {}
+}
+
 class ProductService {
     static async getAllProducts() {
         return await Product.findAll();

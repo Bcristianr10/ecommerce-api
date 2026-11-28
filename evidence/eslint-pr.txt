@@ -1,0 +1,22 @@
+$ npm run lint
+
+> ecommerce-app@1.0.0 lint
+> npx eslint models services routes
+
+
+C:\Users\ADMIN\Documents\Maestria\QA\ecommerce-api-src\ecommerce-api-src\routes\categories.js
+  21:28  error  'next' is defined but never used  no-unused-vars
+
+C:\Users\ADMIN\Documents\Maestria\QA\ecommerce-api-src\ecommerce-api-src\services\cartService.js
+  7:17  error  'cantidadTotal' is not defined  no-undef
+
+C:\Users\ADMIN\Documents\Maestria\QA\ecommerce-api-src\ecommerce-api-src\services\pricing.js
+  6:7  error  'DESCUENTO_SIN_USAR' is assigned a value but never used  no-unused-vars
+
+C:\Users\ADMIN\Documents\Maestria\QA\ecommerce-api-src\ecommerce-api-src\services\productService.js
+  5:10  error  'leerFiltro' is defined but never used  no-unused-vars
+  8:13  error  Empty block statement                   no-empty
+
+✖ 5 problems (5 errors, 0 warnings)
+
+(código de salida: 1)
