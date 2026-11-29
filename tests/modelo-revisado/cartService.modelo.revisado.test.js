@@ -34,6 +34,7 @@ beforeEach(async () => {
 const mkProduct = (o = {}) => Product.create({ name: 'Lapiz', price: 10, inventory: 5, taxRate: 0, ...o });
 
 describe('Alta de item', () => {
+  // IA: caso propuesto por el modelo (tests/modelo-original); revisado por el grupo.
   it('R1 Alta de ítem | válida: cantidad 3 con inventario 5 responde 201 y guarda una línea con quantity 3', async () => {
     const cart = await Cart.create({ userId: 1 });
     const p = await mkProduct();
@@ -45,6 +46,7 @@ describe('Alta de item', () => {
     expect(rows[0].quantity).toBe(3);
   });
 
+  // IA: caso propuesto por el modelo (tests/modelo-original); revisado por el grupo.
   it('R1 Alta de ítem | límite: cantidad 5 igual al inventario 5 es aceptada y guarda quantity 5', async () => {
     const cart = await Cart.create({ userId: 1 });
     const p = await mkProduct();
@@ -53,6 +55,7 @@ describe('Alta de item', () => {
     expect((await CartItem.findByPk(item.id)).quantity).toBe(5);
   });
 
+  // IA: caso propuesto por el modelo (tests/modelo-original); revisado por el grupo.
   it('R1 Alta de ítem | límite (inválida): cantidad 6 sobre inventario 5 responde 400 "Not enough inventory available" y no crea línea', async () => {
     const cart = await Cart.create({ userId: 1 });
     const p = await mkProduct();
@@ -62,6 +65,7 @@ describe('Alta de item', () => {
     expect(await CartItem.count()).toBe(0);
   });
 
+  // IA: caso propuesto por el modelo (tests/modelo-original); revisado por el grupo.
   it.each([[0], [-2], [1.5], ['3']])('R1 Alta de ítem | inválida: cantidad %p responde 400 "Quantity must be a positive integer" y no crea línea', async (q) => {
     const cart = await Cart.create({ userId: 1 });
     const p = await mkProduct();
@@ -71,6 +75,7 @@ describe('Alta de item', () => {
     expect(await CartItem.count()).toBe(0);
   });
 
+  // IA: caso propuesto por el modelo (tests/modelo-original); revisado por el grupo.
   it('R1 Alta de ítem | inválida (cruce con productos): productId 9999 inexistente responde 400 "Product not found" y no crea línea', async () => {
     const cart = await Cart.create({ userId: 1 });
     const res = await request(app).post(`/api/carts/${cart.id}/items`).send({ productId: 9999, quantity: 1 });
@@ -79,6 +84,7 @@ describe('Alta de item', () => {
     expect(await CartItem.count()).toBe(0);
   });
 
+  // IA: caso propuesto por el modelo (tests/modelo-original); revisado por el grupo.
   it('R2 Alta repetida | válida: ya hay 2 y se agregan 3 deja una sola línea con quantity 5', async () => {
     const cart = await Cart.create({ userId: 1 });
     const p = await mkProduct();
@@ -89,6 +95,7 @@ describe('Alta de item', () => {
     expect(rows[0].quantity).toBe(5);
   });
 
+  // IA: caso propuesto por el modelo (tests/modelo-original); revisado por el grupo.
   it('R2 Alta repetida | inválida: ya hay 2 y se agregan 4 (suma 6 > 5) lanza "Not enough inventory available" y la línea sigue en 2', async () => {
     const cart = await Cart.create({ userId: 1 });
     const p = await mkProduct();
@@ -98,6 +105,7 @@ describe('Alta de item', () => {
     expect(row.quantity).toBe(2);
   });
 
+  // IA: caso añadido en la revisión del grupo con asistencia del modelo (no estaba en el archivo original).
   it('Alta de carrito | válida: POST /api/carts/3 responde 201 con userId 3 y guarda la fila', async () => {
     const res = await request(app).post('/api/carts/3');
     expect(res.status).toBe(201);
@@ -105,6 +113,7 @@ describe('Alta de item', () => {
     expect(Number((await Cart.findByPk(res.body.id)).userId)).toBe(3);
   });
 
+  // IA: caso añadido en la revisión del grupo con asistencia del modelo (no estaba en el archivo original).
   it('R2/R4 Aislamiento | válida: dos carritos con el mismo producto (A: 2, B: 3) no se mezclan al agregar ni al consultar', async () => {
     const a = await Cart.create({ userId: 1 });
     const b = await Cart.create({ userId: 2 });
@@ -120,6 +129,7 @@ describe('Alta de item', () => {
 });
 
 describe('Consulta de carrito y totales', () => {
+  // IA: caso propuesto por el modelo (tests/modelo-original); revisado por el grupo.
   it('R4 Total | válida: 2 x 10 (tax 0.1) + 1 x 20 (tax 0.5) da subtotal 40, impuesto 12, total 52 y líneas con sus montos', async () => {
     const cart = await Cart.create({ userId: 1 });
     const a = await mkProduct({ name: 'A', price: 10, taxRate: 0.1, inventory: 10 });
@@ -140,6 +150,7 @@ describe('Consulta de carrito y totales', () => {
     expect(res.body.summary.total).toBeCloseTo(52);
   });
 
+  // IA: caso propuesto por el modelo (tests/modelo-original); revisado por el grupo.
   it('R4 Total | límite: carrito vacío devuelve items [] y totales 0', async () => {
     const cart = await Cart.create({ userId: 1 });
     const res = await request(app).get(`/api/carts/${cart.id}/items`);
@@ -148,12 +159,14 @@ describe('Consulta de carrito y totales', () => {
     expect(res.body.summary).toEqual({ subtotal: 0, totalTax: 0, total: 0 });
   });
 
+  // IA: caso propuesto por el modelo (tests/modelo-original); revisado por el grupo.
   it('R5 Consulta | inválida: carrito 9999 inexistente responde 404 "Cart doesn\'t exist"', async () => {
     const res = await request(app).get('/api/carts/9999/items');
     expect(res.status).toBe(404);
     expect(res.body).toEqual({ error: "Cart doesn't exist" });
   });
 
+  // IA: caso propuesto por el modelo (tests/modelo-original); revisado por el grupo.
   it('R5 Consulta | inválida: id de carrito "abc" responde 400 "Cart ID should be a number"', async () => {
     const res = await request(app).get('/api/carts/abc/items');
     expect(res.status).toBe(400);
@@ -162,6 +175,7 @@ describe('Consulta de carrito y totales', () => {
 });
 
 describe('Item pertenece al carrito de la URL', () => {
+  // IA: caso propuesto por el modelo (tests/modelo-original); revisado por el grupo.
   it('R3 Pertenencia | inválida: PUT del ítem del carrito A por la URL del carrito B responde 400 "Item not found" y la cantidad sigue en 1', async () => {
     const a = await Cart.create({ userId: 1 });
     const b = await Cart.create({ userId: 2 });
@@ -173,6 +187,7 @@ describe('Item pertenece al carrito de la URL', () => {
     expect((await CartItem.findByPk(item.id)).quantity).toBe(1);
   });
 
+  // IA: caso propuesto por el modelo (tests/modelo-original); revisado por el grupo.
   it('R3 Pertenencia | inválida: DELETE del ítem del carrito A por la URL del carrito B responde 400 "Item not found" y la fila sigue en BD', async () => {
     const a = await Cart.create({ userId: 1 });
     const b = await Cart.create({ userId: 2 });
@@ -184,6 +199,7 @@ describe('Item pertenece al carrito de la URL', () => {
     expect(await CartItem.findByPk(item.id)).not.toBeNull();
   });
 
+  // IA: caso propuesto por el modelo (tests/modelo-original); revisado por el grupo.
   it('R3 Pertenencia | válida: DELETE por la URL del carrito correcto responde 204 y elimina la fila', async () => {
     const a = await Cart.create({ userId: 1 });
     const p = await mkProduct();
@@ -193,6 +209,7 @@ describe('Item pertenece al carrito de la URL', () => {
     expect(await CartItem.findByPk(item.id)).toBeNull();
   });
 
+  // IA: caso propuesto por el modelo (tests/modelo-original); revisado por el grupo.
   it('R6 Actualización | válida: PUT por la URL del carrito correcto cambia la cantidad de 1 a 4 en BD', async () => {
     const a = await Cart.create({ userId: 1 });
     const p = await mkProduct();
@@ -203,6 +220,7 @@ describe('Item pertenece al carrito de la URL', () => {
     expect((await CartItem.findByPk(item.id)).quantity).toBe(4);
   });
 
+  // IA: caso añadido en la revisión del grupo con asistencia del modelo (no estaba en el archivo original).
   it('R6 Actualización | límite: PUT con cantidad 5 igual al inventario 5 responde 200 y deja quantity 5', async () => {
     const a = await Cart.create({ userId: 1 });
     const p = await mkProduct();
@@ -212,6 +230,7 @@ describe('Item pertenece al carrito de la URL', () => {
     expect((await CartItem.findByPk(item.id)).quantity).toBe(5);
   });
 
+  // IA: caso propuesto por el modelo (tests/modelo-original); revisado por el grupo.
   it('R1 Cantidad | inválida: PUT con cantidad 0 responde 400 "Quantity must be a positive integer" y la cantidad sigue en 2', async () => {
     const a = await Cart.create({ userId: 1 });
     const p = await mkProduct();
@@ -222,6 +241,7 @@ describe('Item pertenece al carrito de la URL', () => {
     expect((await CartItem.findByPk(item.id)).quantity).toBe(2);
   });
 
+  // IA: caso propuesto por el modelo (tests/modelo-original); revisado por el grupo.
   it('R6 Actualización | límite (inválida): PUT con cantidad 6 sobre inventario 5 responde 400 "Not enough inventory available" y la cantidad sigue en 2', async () => {
     const a = await Cart.create({ userId: 1 });
     const p = await mkProduct();
