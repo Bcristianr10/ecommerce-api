@@ -164,7 +164,7 @@ Si quieren ver el coverage de las pruebas, pueden ejecutar el siguiente comando:
 npm run test:coverage
 ```
 
-## A3: mutación, análisis estático y pipeline
+## A2: mutación, análisis estático y pipeline
 
 Requisito: Node.js 22 LTS. Desde una máquina limpia, en este orden:
 
