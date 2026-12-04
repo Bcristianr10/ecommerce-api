@@ -3,6 +3,7 @@ const SHIPPING_FEE_CENTS = 500;
 
 const SHIPPING_THRESHOLD = SHIPPING_THRESHOLD_CENTS / 100;
 const SHIPPING_FEE = SHIPPING_FEE_CENTS / 100;
+const DESCUENTO_SIN_USAR = 0.1;
 
 function fromCents(cents) {
   return Number((cents / 100).toFixed(2));

@@ -18,4 +18,8 @@ router.get('/', async (req, res) => {
   res.json(categories);
 });
 
+router.use((err, req, res, next) => {
+  res.status(500).json({ error: err.message });
+});
+
 module.exports = router;
